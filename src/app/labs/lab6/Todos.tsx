@@ -1,48 +1,77 @@
 "use client";
+
 import { useEffect, useState } from "react";
 import Todo from "./Todo";
 import * as client from "./client";
 
-type Todo = {
-    _id: string,
-    name: string,
-    completed: boolean
-}
+type TodoItem = {
+  _id: string;
+  title: string;
+  completed: boolean;
+};
 
 export default function Todos() {
-    const [todos, setTodos] = useState<Todo[]>([]);
+  const [todos, setTodos] = useState<TodoItem[]>([]);
+  const [newTitle, setNewTitle] = useState("");
 
-    const [newName, setNewName] = useState<string>("");
+  const fetchTodos = async () => {
+    const result = await client.fetchTodos();
+    setTodos(result);
+  };
 
-    async function fetchTodos() {
-        const todos = await client.fetchTodos();
-        setTodos(todos);
-    }
+  const fetchCompletedTodos = async () => {
+    const result = await client.fetchCompletedTodos();
+    setTodos(result);
+  };
 
-    async function fetchCompletedTodos() {
-        const todos = await client.fetchCompletedTodos();
-        setTodos(todos);
-    }
+  const createTodo = async () => {
+    if (!newTitle.trim()) return;
 
-    async function createTodo() {
-        const todo = await client.createTodo({name: newName, completed: false});
-    }
+    const todo = await client.createTodo({
+      title: newTitle,
+      completed: false,
+    });
 
-    useEffect(() => {
-        fetchTodos();
-    }, []);
+    setTodos((previous) => [...previous, todo]);
+    setNewTitle("");
+  };
 
-    return (
-        <div>
-            <h1>Lab 6 todos (Mongoose CRUD)</h1>
-            <input value={newName} onChange={(e) => setNewName(e.target.value)}/><button onClick={createTodo}>Create</button>
-            <button onClick={fetchTodos}>Final all</button><button onClick={fetchCompletedTodos}>Find completed</button>
+  useEffect(() => {
+    const loadTodos = async () => {
+      const result = await client.fetchTodos();
+      setTodos(result);
+    };
 
-            <ol>
-                {todos.map((t: Todo) =>
-                <Todo key={t._id} id={t._id} name={t.name} completed={t.completed} /> 
-                )}
-            </ol>
-        </div>
-    );
+    loadTodos();
+  }, []);
+
+  return (
+    <div>
+      <h2>Lab 6 Todos (Mongoose CRUD)</h2>
+
+      <input
+        value={newTitle}
+        onChange={(e) => setNewTitle(e.target.value)}
+        placeholder="Todo title"
+      />
+
+      <button onClick={createTodo}>Create</button>
+
+      <button onClick={fetchTodos}>Find all</button>
+
+      <button onClick={fetchCompletedTodos}>Find completed</button>
+
+      <ol>
+        {todos.map((todo) => (
+          <Todo
+            key={todo._id}
+            _id={todo._id}
+            title={todo.title}
+            completed={todo.completed}
+            onRefresh={fetchTodos}
+          />
+        ))}
+      </ol>
+    </div>
+  );
 }

@@ -13,32 +13,37 @@ export const fetchCompletedTodos = async () => {
   return response.data;
 };
 
+export const fetchTodoById = async (id: string) => {
+  const response = await axios.get(`${TODOS_API}/${id}`);
+  return response.data;
+};
+
 export const createTodo = async (todo: {
-  name: string;
+  title: string;
   completed: boolean;
 }) => {
   const response = await axios.post(TODOS_API, todo);
   return response.data;
 };
 
-export const deleteTodo = async (todo: { id: string }) => {
-  const response = await axios.delete(`${TODOS_API}/${todo.id}`);
-  return response.data;
-};
-
 export const updateTodo = async (todo: {
-  id: string;
-  name: string;
+  _id: string;
+  title: string;
   completed: boolean;
 }) => {
-  const response = await axios.put(`${TODOS_API}/${todo.id}`, {
-    name: todo.name,
+  const response = await axios.put(`${TODOS_API}/${todo._id}`, {
+    title: todo.title,
     completed: todo.completed,
   });
   return response.data;
 };
 
+export const deleteTodo = async (id: string) => {
+  const response = await axios.delete(`${TODOS_API}/${id}`);
+  return response.data;
+};
+
 export const getConnectionStatus = async () => {
-  const response = await axios.get(`${HTTP_SERVER}/api/lab6/connection`);
+  const response = await axios.get(`${HTTP_SERVER}/lab6/status`);
   return response.data;
 };

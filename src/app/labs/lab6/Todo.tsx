@@ -1,42 +1,69 @@
+"use client";
+
 import { useState } from "react";
 import * as client from "./client";
 
-export default function Todo(todo: {id: string, name: string, completed: boolean}) {
-    const [completed, setCompleted] = useState(todo.completed);
-    const [editing, setEditing] = useState(false);
-    const [newName, setNewName] = useState(todo.name);
+type TodoProps = {
+  _id: string;
+  title: string;
+  completed: boolean;
+  onRefresh: () => void;
+};
 
-    function toggleEditing() {
-        setEditing(!editing);
-    }
+export default function Todo({ _id, title, completed, onRefresh }: TodoProps) {
+  const [isCompleted, setIsCompleted] = useState(completed);
+  const [editing, setEditing] = useState(false);
+  const [newTitle, setNewTitle] = useState(title);
 
-    async function onChecked(newCompleted: boolean) {
-        setCompleted(newCompleted);
-        await client.updateTodo({id: todo.id, name: newName, completed: newCompleted});
-    }
+  const onChecked = async (newCompleted: boolean) => {
+    setIsCompleted(newCompleted);
 
-    async function deleteTodo() {
-        await client.deleteTodo({id: todo.id});
-        
-    }
+    await client.updateTodo({
+      _id,
+      title: newTitle,
+      completed: newCompleted,
+    });
 
-    async function updateName() {
-	await client.updateTodo({
-		id: todo.id,
-		name: newName,
-		completed: completed
-	});
+    onRefresh();
+  };
 
-	setEditing(false);
-}
-    
-    return (
-        <li>
-            {editing ? (<input value={newName} onChange={(e) => setNewName(e.target.value)}/>) : (<p>{newName}</p>)}
-            <input type="checkbox" checked={completed} onChange={(e) => onChecked(e.target.checked)} />
-            {editing ? <button onClick={updateName}>Save</button> : <button onClick={toggleEditing}>Edit</button>}
-            <button onClick={deleteTodo}>Delete</button>
-            
-        </li>
-    )
+  const updateName = async () => {
+    await client.updateTodo({
+      _id,
+      title: newTitle,
+      completed: isCompleted,
+    });
+
+    setEditing(false);
+    onRefresh();
+  };
+
+  const deleteTodo = async () => {
+    await client.deleteTodo(_id);
+    onRefresh();
+  };
+
+  return (
+    <li>
+      {editing ? (
+        <input value={newTitle} onChange={(e) => setNewTitle(e.target.value)} />
+      ) : (
+        <span>{newTitle}</span>
+      )}
+
+      <input
+        type="checkbox"
+        checked={isCompleted}
+        onChange={(e) => onChecked(e.target.checked)}
+      />
+
+      {editing ? (
+        <button onClick={updateName}>Save</button>
+      ) : (
+        <button onClick={() => setEditing(true)}>Edit</button>
+      )}
+
+      <button onClick={deleteTodo}>Delete</button>
+    </li>
+  );
 }
