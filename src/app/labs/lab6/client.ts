@@ -37,3 +37,8 @@ export const updateTodo = async (todo: {
   });
   return response.data;
 };
+
+export const getConnectionStatus = async () => {
+  const response = await axios.get(`${HTTP_SERVER}/api/lab6/connection`);
+  return response.data;
+};
