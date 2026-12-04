@@ -5,7 +5,10 @@ import { useParams } from "next/navigation";
 import Module from "./Module";
 import Lesson from "./Lesson";
 import ModulesControls from "./ModulesControls";
-import { useModulesStore, type CourseModule } from "../../../store/modulesStore";
+import {
+  useModulesStore,
+  type CourseModule,
+} from "../../../store/modulesStore";
 import { useShallow } from "zustand/shallow";
 import { useEffect } from "react";
 
@@ -41,17 +44,24 @@ export default function Modules() {
 
   useEffect(() => {
     const load = async () => {
-      setModules(await client.findModulesForCourse(courseId));
+      const modules = await client.findModulesForCourse(courseId);
+      setModules(modules);
     };
+
     load();
-  }, [courseId]);
+  }, [courseId, setModules]);
 
   return (
     <div>
-      <ModulesControls onAddModule={onAddModule}/>
+      <ModulesControls onAddModule={onAddModule} />
       <ul id="wd-modules" className="m-0 list-none p-0">
         {modules.map((module) => (
-          <Module key={module._id} module={module} onDelete={onRemoveModule} onUpdate={onUpdateModule}>
+          <Module
+            key={module._id}
+            module={module}
+            onDelete={onRemoveModule}
+            onUpdate={onUpdateModule}
+          >
             {module.lessons?.map((lesson) => (
               <Lesson key={lesson._id} title={lesson.name} />
             ))}
