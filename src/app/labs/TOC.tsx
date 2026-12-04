@@ -40,6 +40,12 @@ const LINKS = [
     label: "Lab 5",
     match: (p: string) => p.includes("/lab5"),
   },
+  {
+    href: "/labs/lab6",
+    id: "wd-lab6-link",
+    label: "Lab 6",
+    match: (p: string) => p.includes("/lab6"),
+  },
   { href: "/", id: "wd-kambaz-link", label: "Kambaz", match: () => false },
   {
     href: "https://kambaz.dev/book/ch3",
@@ -62,10 +68,10 @@ export default function TOC() {
   return (
     <>
       <p>Samuel Brannstrom</p>
-      <a href="https://github.com/sbranns/webdev-client/tree/a5">My Client Github</a>
-      <a href="https://github.com/sbranns/webdev-server/tree/a5">My Server Github</a>
-      <a href="https://webdev-client-git-a5-webdev-313c.vercel.app/">My Vercel</a>
-      <a href="https://webdev-server-ipcy.onrender.com">My Render</a>
+      <a href="https://github.com/sbranns/webdev-client/tree/a6">My Client Github</a>
+      <a href="https://github.com/sbranns/webdev-server/tree/ch6">My Server Github</a>
+      <a href="https://webdev-client-huy1-git-a6-webdev-313c.vercel.app/">My Vercel</a>
+      <a href="https://webdev-server-ch6-3ni9.onrender.com">My Render</a>
       <ul>
         {LINKS.map((link) => {
           const active = link.match(pathname);
